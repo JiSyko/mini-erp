@@ -5,14 +5,16 @@ import os
 class TestDatabase(unittest.TestCase):
 
     def setUp(self):
+        self.original_database = database.DATABASE_NAME
+        self.test_database = "test_mini_erp.db"
+
+        if os.path.exists(self.test_database):
+            os.remove(self.test_database)
+
+        database.set_database_name(self.test_database)
+
         initialized = database.initialize_database()
         self.assertTrue(initialized)
-        self.original_database = database.DATABASE_NAME
-        if os.path.exists("test_mini_erp.db"):
-            os.remove("test_mini_erp.db")
-            
-        database.set_database_name("test_mini_erp.db")
-        database.initialize_database()
 
     def test_add_product(self):
         result = database.add_product("Keyboard", 50, 10)
@@ -28,6 +30,14 @@ class TestDatabase(unittest.TestCase):
 
         products, success = database.get_products()
         self.assertEqual(True, success)
+        self.assertEqual(0, len(products))
+
+    def test_add_product_negative_stock(self):
+        result = database.add_product("Mouse", 25, -5)
+        self.assertFalse(result)
+
+        products, success = database.get_products()
+        self.assertTrue(success)
         self.assertEqual(0, len(products))
 
     def test_get_product_by_id(self):
