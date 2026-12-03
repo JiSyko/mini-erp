@@ -8,3 +8,6 @@ __pycache__/
 # Virtual environments
 venv/
 .venv/
+
+# Local practice files
+gui_practice.py
